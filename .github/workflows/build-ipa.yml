@@ -1,0 +1,88 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      # Only the zip triggers a build. Uploading this workflow file
+      # itself must NOT trigger one, so the order is: (1) overwrite
+      # .github/workflows/build-ipa.yml in the repo, (2) overwrite
+      # tyler-restock-ios.zip, which then builds with the new flow.
+      - 'tyler-restock-ios.zip'
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      # No actions/cache anywhere in this workflow, and nothing is
+      # built inside the checked-out workspace: the zip is extracted
+      # into a brand-new per-run directory under RUNNER_TEMP and
+      # DerivedData lives there too, so no committed file, stale
+      # unzip residue or cached build product can leak into the app.
+      - name: Extract zip into a brand-new directory
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/tyler-clean32-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          rm -rf "$SRC"
+          mkdir -p "$SRC"
+          ls -lh tyler-restock-ios.zip
+          shasum -a 256 tyler-restock-ios.zip
+          unzip -o tyler-restock-ios.zip -d "$SRC"
+          find "$SRC" -maxdepth 2 -print
+          test -f "$SRC/project.yml"
+          test -d "$SRC/TylerRestockClean32"
+          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean32"
+          if find "$SRC" -name 'AppState.swift' | grep -q .; then
+            echo "Stale AppState.swift inside zip"; exit 1
+          fi
+          if grep -RInE 'AppState|HistoryItem|HistoryEntry' --include='*.swift' "$SRC"; then
+            echo "Stale AppState/History references inside zip"; exit 1
+          fi
+          echo "Swift files to compile:"
+          ls -1 "$SRC/TylerRestockClean32"/*.swift
+          test "$(ls "$SRC/TylerRestockClean32"/*.swift | wc -l | tr -d ' ')" = "11"
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip && unzip -o "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-dist"; then
+            BIN=$(find "$RUNNER_TEMP/xcodegen-dist" -name xcodegen -type f -print -quit)
+            echo "xcodegen bin: $BIN"
+            chmod +x "$BIN"
+            echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+            "$BIN" --version
+          else
+            brew install xcodegen
+          fi
+      - name: Generate project and build unsigned IPA
+        run: |
+          set -euo pipefail
+          DERIVED="$RUNNER_TEMP/tyler-clean32-derived-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          rm -rf "$DERIVED"
+          cd "$SRC"
+          xcodegen generate
+          xcodebuild -list -project TylerRestock.xcodeproj
+          xcodebuild -project TylerRestock.xcodeproj -scheme TylerRestock \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' build
+          APP=$(find "$DERIVED/Build/Products" -name '*.app' -print -quit)
+          echo "App: $APP"
+          test -n "$APP"
+          test -f "$APP/Assets.car" || { echo "Assets.car missing: AppIcon/Logo not compiled"; exit 1; }
+          STAGE="$RUNNER_TEMP/tyler-clean32-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP" "$STAGE/Payload/"
+          (cd "$STAGE" && zip -r "$GITHUB_WORKSPACE/TylerRestock-unsigned.ipa" Payload)
+          ls -lh "$GITHUB_WORKSPACE/TylerRestock-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TylerRestock-unsigned-ipa
+          path: TylerRestock-unsigned.ipa
+          if-no-files-found: error
