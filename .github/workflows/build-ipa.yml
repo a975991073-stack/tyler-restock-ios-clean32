@@ -25,7 +25,7 @@ jobs:
       - name: Extract zip into a brand-new directory
         run: |
           set -euo pipefail
-          SRC="$RUNNER_TEMP/tyler-clean86-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          SRC="$RUNNER_TEMP/tyler-clean87-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           echo "SRC=$SRC" >> "$GITHUB_ENV"
           rm -rf "$SRC"
           mkdir -p "$SRC"
@@ -34,8 +34,8 @@ jobs:
           unzip -o tyler-restock-ios.zip -d "$SRC"
           find "$SRC" -maxdepth 2 -print
           test -f "$SRC/project.yml"
-          test -d "$SRC/TylerRestockClean86"
-          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean86"
+          test -d "$SRC/TylerRestockClean87"
+          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean87"
           if find "$SRC" -name 'AppState.swift' | grep -q .; then
             echo "Stale AppState.swift inside zip"; exit 1
           fi
@@ -43,8 +43,8 @@ jobs:
             echo "Stale AppState/History references inside zip"; exit 1
           fi
           echo "Swift files to compile:"
-          ls -1 "$SRC/TylerRestockClean86"/*.swift
-          test "$(ls "$SRC/TylerRestockClean86"/*.swift | wc -l | tr -d ' ')" = "11"
+          ls -1 "$SRC/TylerRestockClean87"/*.swift
+          test "$(ls "$SRC/TylerRestockClean87"/*.swift | wc -l | tr -d ' ')" = "10"
       - name: Install XcodeGen
         run: |
           set -euo pipefail
@@ -60,10 +60,10 @@ jobs:
       - name: Generate project and build unsigned IPA
         run: |
           set -euo pipefail
-          DERIVED="$RUNNER_TEMP/tyler-clean86-derived-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          DERIVED="$RUNNER_TEMP/tyler-clean87-derived-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$DERIVED"
           cd "$SRC"
-          sed -i '' 's/interruptionBeganNotification/wasInterruptedNotification/g' "$SRC/TylerRestockClean86/ScannerView.swift" && xcodegen generate
+          sed -i '' 's/interruptionBeganNotification/wasInterruptedNotification/g' "$SRC/TylerRestockClean87/ScannerView.swift" && xcodegen generate
           xcodebuild -list -project TylerRestock.xcodeproj
           xcodebuild -project TylerRestock.xcodeproj -scheme TylerRestock \
             -configuration Release -sdk iphoneos \
@@ -75,7 +75,7 @@ jobs:
           echo "App: $APP"
           test -n "$APP"
           test -f "$APP/Assets.car" || { echo "Assets.car missing: AppIcon/Logo not compiled"; exit 1; }
-          STAGE="$RUNNER_TEMP/tyler-clean86-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          STAGE="$RUNNER_TEMP/tyler-clean87-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
           cp -R "$APP" "$STAGE/Payload/"
