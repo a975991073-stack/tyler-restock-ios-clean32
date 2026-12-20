@@ -44,7 +44,7 @@ jobs:
           fi
           echo "Swift files to compile:"
           ls -1 "$SRC/TylerRestockClean87"/*.swift
-          test "$(ls "$SRC/TylerRestockClean87"/*.swift | wc -l | tr -d ' ')" = "10"
+          test "$(ls "$SRC/TylerRestockClean87"/*.swift | wc -l | tr -d ' ')" = "11"
       - name: Install XcodeGen
         run: |
           set -euo pipefail
