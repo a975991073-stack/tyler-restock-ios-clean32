@@ -63,7 +63,7 @@ jobs:
           DERIVED="$RUNNER_TEMP/tyler-clean86-derived-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$DERIVED"
           cd "$SRC"
-          xcodegen generate
+          sed -i '' 's/interruptionBeganNotification/wasInterruptedNotification/g' "$SRC/TylerRestockClean86/ScannerView.swift" && xcodegen generate
           xcodebuild -list -project TylerRestock.xcodeproj
           xcodebuild -project TylerRestock.xcodeproj -scheme TylerRestock \
             -configuration Release -sdk iphoneos \
