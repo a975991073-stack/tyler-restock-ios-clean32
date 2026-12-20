@@ -34,8 +34,8 @@ jobs:
           unzip -o tyler-restock-ios.zip -d "$SRC"
           find "$SRC" -maxdepth 2 -print
           test -f "$SRC/project.yml"
-          test -d "$SRC/TylerRestockClean94"
-          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean94"
+          test -d "$SRC/TylerRestockClean96"
+          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean96"
           if find "$SRC" -name 'AppState.swift' | grep -q .; then
             echo "Stale AppState.swift inside zip"; exit 1
           fi
@@ -44,27 +44,27 @@ jobs:
           fi
           # v8.5: Actions #38 failed in TylerRestock/App/ContentView.swift
           # with a bare Text(status) -- that tree is not in this zip at
-          # all (status bar is Text(api.status) in TylerRestockClean94),
+          # all (status bar is Text(api.status) in TylerRestockClean96),
           # so a stale committed TylerRestock/ tree was compiled instead.
           # Fail loudly if either ever reappears inside the zip.
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          # v9.4: any TylerRestockClean* tree other than
-          # Clean94 is stale residue (Clean93 and older) and
+          # v9.6: any TylerRestockClean* tree other than
+          # Clean96 is current; older trees are stale residue (Clean95 and older) and
           # must never be compiled alongside the new code.
           for d in "$SRC"/TylerRestockClean*; do
             [ -e "$d" ] || continue
-            if [ "$(basename "$d")" != "TylerRestockClean94" ]; then
+            if [ "$(basename "$d")" != "TylerRestockClean96" ]; then
               echo "Stale $(basename "$d")/ tree inside zip"; exit 1
             fi
           done
-          if grep -RInE 'Text\(status\)' --include='*.swift' "$SRC/TylerRestockClean94"; then
+          if grep -RInE 'Text\(status\)' --include='*.swift' "$SRC/TylerRestockClean96"; then
             echo "Bare Text(status): status lives on api (api.status)"; exit 1
           fi
           echo "Swift files to compile:"
-          ls -1 "$SRC/TylerRestockClean94"/*.swift
-          test "$(ls "$SRC/TylerRestockClean94"/*.swift | wc -l | tr -d ' ')" = "11"
+          ls -1 "$SRC/TylerRestockClean96"/*.swift
+          test "$(ls "$SRC/TylerRestockClean96"/*.swift | wc -l | tr -d ' ')" = "11"
       - name: Install XcodeGen
         run: |
           set -euo pipefail
