@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           SRC="$RUNNER_TEMP/tyler-clean145-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          set -x; echo "SRC=$SRC" >> "$GITHUB_ENV"
           rm -rf "$SRC"
           mkdir -p "$SRC"
           ls -lh tyler-restock-ios.zip
