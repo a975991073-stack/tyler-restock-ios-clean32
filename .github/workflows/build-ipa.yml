@@ -34,9 +34,8 @@ jobs:
           unzip -o tyler-restock-ios.zip -d "$SRC"
           find "$SRC" -maxdepth 2 -print
           test -f "$SRC/project.yml"
-          test -d "$SRC/TylerRestockClean99"
-          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean99"
-          sed -i '' '3808d' "$SRC/TylerRestockClean99/PosPalAPI.swift"
+          test -d "$SRC/TylerRestockClean100"
+          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean100"
           if find "$SRC" -name 'AppState.swift' | grep -q .; then
             echo "Stale AppState.swift inside zip"; exit 1
           fi
@@ -45,53 +44,55 @@ jobs:
           fi
           # v8.5: Actions #38 failed in TylerRestock/App/ContentView.swift
           # with a bare Text(status) -- that tree is not in this zip at
-          # all (status bar is Text(api.status) in TylerRestockClean99),
+          # all (status bar is Text(api.status) in TylerRestockClean100),
           # so a stale committed TylerRestock/ tree was compiled instead.
           # Fail loudly if either ever reappears inside the zip.
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          # v9.9: any TylerRestockClean* tree other than
-          # Clean99 is current; older trees are stale residue (Clean98 and older) and
+          # v10.0: any TylerRestockClean* tree other than
+          # Clean100 is current; older trees are stale residue (Clean98 and older) and
           # must never be compiled alongside the new code.
           for d in "$SRC"/TylerRestockClean*; do
             [ -e "$d" ] || continue
-            if [ "$(basename "$d")" != "TylerRestockClean99" ]; then
+            if [ "$(basename "$d")" != "TylerRestockClean100" ]; then
               echo "Stale $(basename "$d")/ tree inside zip"; exit 1
             fi
           done
-          if grep -RInE 'Text\(status\)' --include='*.swift' "$SRC/TylerRestockClean99"; then
+          if grep -RInE 'Text\(status\)' --include='*.swift' "$SRC/TylerRestockClean100"; then
             echo "Bare Text(status): status lives on api (api.status)"; exit 1
           fi
-          # v9.9: cloud approval + Arsenal + Face ID must be
+          # v10.0: cloud approval + Arsenal + Face ID must be
           # present, and NO signing private key may ever be
           # in this public source (public keys only; boss
           # signing key is code-derived at runtime).
-          grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean99/SheetsView.swift"
-          grep -q 'CloudApproval' "$SRC/TylerRestockClean99/Models.swift"
-          grep -q 'cloudSubmitAndPoll' "$SRC/TylerRestockClean99/PosPalAPI.swift"
-          grep -q 'cloudProcessed' "$SRC/TylerRestockClean99/PosPalAPI.swift"
-          grep -q 'LocalAuthentication' "$SRC/TylerRestockClean99/SheetsView.swift"
+          grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean100/SheetsView.swift"
+          grep -q 'CloudApproval' "$SRC/TylerRestockClean100/Models.swift"
+          grep -q 'cloudSubmitAndPoll' "$SRC/TylerRestockClean100/PosPalAPI.swift"
+          grep -q 'cloudProcessed' "$SRC/TylerRestockClean100/PosPalAPI.swift"
+          grep -q 'LocalAuthentication' "$SRC/TylerRestockClean100/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "9.9"' "$SRC/project.yml"
-          grep -q 'GunIconView' "$SRC/TylerRestockClean99/Theme.swift"
-          grep -q 'PropellerPlaneView' "$SRC/TylerRestockClean99/Theme.swift"
-          grep -q 'biometricAllowed' "$SRC/TylerRestockClean99/Models.swift"
-          grep -q 'RestockXlsx' "$SRC/TylerRestockClean99/RestockPDF.swift"
-          grep -q 'epochMismatch' "$SRC/TylerRestockClean99/PosPalAPI.swift"
-          grep -q 'BarcodeCheck.normalize' "$SRC/TylerRestockClean99/ScannerView.swift"
-          grep -q '已进入军火库' "$SRC/TylerRestockClean99/SheetsView.swift"
-          grep -q '谁进过军火库' "$SRC/TylerRestockClean99/SheetsView.swift"
-          grep -q '让他重验' "$SRC/TylerRestockClean99/SheetsView.swift"
-          grep -q 'arsenal-reverify' "$SRC/TylerRestockClean99/PosPalAPI.swift"
-          grep -q 'referenceUpdatedText' "$SRC/TylerRestockClean99/TabsView.swift"
-          if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY|MIGHAgEAMBMG' --include='*.swift' "$SRC/TylerRestockClean99"; then
+          grep -q 'MARKETING_VERSION: "10.0"' "$SRC/project.yml"
+          grep -q 'GunIconView' "$SRC/TylerRestockClean100/Theme.swift"
+          grep -q 'PropellerPlaneView' "$SRC/TylerRestockClean100/Theme.swift"
+          grep -q 'biometricAllowed' "$SRC/TylerRestockClean100/Models.swift"
+          grep -q 'RestockXlsx' "$SRC/TylerRestockClean100/RestockPDF.swift"
+          grep -q 'epochMismatch' "$SRC/TylerRestockClean100/PosPalAPI.swift"
+          grep -q 'BarcodeCheck.normalize' "$SRC/TylerRestockClean100/ScannerView.swift"
+          grep -q '已进入军火库' "$SRC/TylerRestockClean100/SheetsView.swift"
+          grep -q '谁进过军火库' "$SRC/TylerRestockClean100/SheetsView.swift"
+          grep -q '让他重验' "$SRC/TylerRestockClean100/SheetsView.swift"
+          grep -q 'arsenal-reverify' "$SRC/TylerRestockClean100/PosPalAPI.swift"
+          grep -q 'arsenal-rerealname' "$SRC/TylerRestockClean100/PosPalAPI.swift"
+          grep -q 'bizSummary' "$SRC/TylerRestockClean100/Models.swift"
+          grep -q 'derived-pub' "$SRC/TylerRestockClean100/PosPalAPI.swift"
+          grep -q 'referenceUpdatedText' "$SRC/TylerRestockClean100/TabsView.swift"
+          if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY|MIGHAgEAMBMG' --include='*.swift' "$SRC/TylerRestockClean100"; then
             echo "Signing private key material inside zip"; exit 1
           fi
           echo "Swift files to compile:"
-          ls -1 "$SRC/TylerRestockClean99"/*.swift
-          test "$(ls "$SRC/TylerRestockClean99"/*.swift | wc -l | tr -d ' ')" = "11"
-          
+          ls -1 "$SRC/TylerRestockClean100"/*.swift
+          test "$(ls "$SRC/TylerRestockClean100"/*.swift | wc -l | tr -d ' ')" = "11"
       - name: Install XcodeGen
         run: |
           set -euo pipefail
