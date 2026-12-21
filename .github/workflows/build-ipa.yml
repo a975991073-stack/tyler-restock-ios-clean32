@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           SRC="$RUNNER_TEMP/tyler-clean143-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          set -x; echo "SRC=$SRC" >> "$GITHUB_ENV"
           rm -rf "$SRC"
           mkdir -p "$SRC"
           ls -lh tyler-restock-ios.zip
@@ -447,7 +447,7 @@ jobs:
           fi
           echo "Swift files to compile:"
           ls -1 "$SRC/TylerRestockClean143"/*.swift
-          test "$(ls "$SRC/TylerRestockClean143"/*.swift | wc -l | tr -d ' ')" = "16"
+          test "$(ls "$SRC/TylerRestockClean143"/*.swift | wc -l | tr -d ' ')" = "15"
       - name: Install XcodeGen
         run: |
           set -euo pipefail
