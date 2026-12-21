@@ -177,7 +177,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean145/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "144"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "145"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean145/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean145/PosPalAPI.swift"
