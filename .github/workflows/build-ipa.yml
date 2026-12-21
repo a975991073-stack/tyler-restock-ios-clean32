@@ -447,7 +447,7 @@ jobs:
           fi
           echo "Swift files to compile:"
           ls -1 "$SRC/TylerRestockClean143"/*.swift
-          test "$(ls "$SRC/TylerRestockClean143"/*.swift | wc -l | tr -d ' ')" = "15"
+          test "$(ls "$SRC/TylerRestockClean143"/*.swift | wc -l | tr -d ' ')" = "16"
       - name: Install XcodeGen
         run: |
           set -euo pipefail
@@ -481,7 +481,7 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.0" || { echo "CFBundleShortVersionString must be 14.0, got $SHORT_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.3" || { echo "CFBundleShortVersionString must be 14.3, got $SHORT_VERSION"; exit 1; }
           test "$BUILD_VERSION" = "140" || { echo "CFBundleVersion must be 140, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean143-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
