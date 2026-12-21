@@ -25,7 +25,7 @@ jobs:
       - name: Extract zip into a brand-new directory
         run: |
           set -euo pipefail
-          SRC="$RUNNER_TEMP/tyler-clean101-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          SRC="$RUNNER_TEMP/tyler-clean102-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           echo "SRC=$SRC" >> "$GITHUB_ENV"
           rm -rf "$SRC"
           mkdir -p "$SRC"
@@ -34,8 +34,8 @@ jobs:
           unzip -o tyler-restock-ios.zip -d "$SRC"
           find "$SRC" -maxdepth 2 -print
           test -f "$SRC/project.yml"
-          test -d "$SRC/TylerRestockClean101"
-          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean101"
+          test -d "$SRC/TylerRestockClean102"
+          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean102"
           if find "$SRC" -name 'AppState.swift' | grep -q .; then
             echo "Stale AppState.swift inside zip"; exit 1
           fi
@@ -44,65 +44,69 @@ jobs:
           fi
           # v8.5: Actions #38 failed in TylerRestock/App/ContentView.swift
           # with a bare Text(status) -- that tree is not in this zip at
-          # all (status bar is Text(api.status) in TylerRestockClean101),
+          # all (status bar is Text(api.status) in TylerRestockClean102),
           # so a stale committed TylerRestock/ tree was compiled instead.
           # Fail loudly if either ever reappears inside the zip.
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          # v10.1: any TylerRestockClean* tree other than
-          # Clean101 is current; older trees are stale residue (Clean100 and older) and
+          # v10.2: any TylerRestockClean* tree other than
+          # Clean102 is current; older trees are stale residue (Clean100 and older) and
           # must never be compiled alongside the new code.
           for d in "$SRC"/TylerRestockClean*; do
             [ -e "$d" ] || continue
-            if [ "$(basename "$d")" != "TylerRestockClean101" ]; then
+            if [ "$(basename "$d")" != "TylerRestockClean102" ]; then
               echo "Stale $(basename "$d")/ tree inside zip"; exit 1
             fi
           done
-          if grep -RInE 'Text\(status\)' --include='*.swift' "$SRC/TylerRestockClean101"; then
+          if grep -RInE 'Text\(status\)' --include='*.swift' "$SRC/TylerRestockClean102"; then
             echo "Bare Text(status): status lives on api (api.status)"; exit 1
           fi
-          # v10.1: boss perms + cloud approval + Arsenal + Face ID must be
+          # v10.2: boss perms + cloud approval + Arsenal + Face ID must be
           # present, and NO signing private key may ever be
           # in this public source (public keys only; boss
           # signing key is code-derived at runtime).
-          grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean101/SheetsView.swift"
-          grep -q 'CloudApproval' "$SRC/TylerRestockClean101/Models.swift"
-          grep -q 'cloudSubmitAndPoll' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'cloudProcessed' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'LocalAuthentication' "$SRC/TylerRestockClean101/SheetsView.swift"
+          grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean102/SheetsView.swift"
+          grep -q 'CloudApproval' "$SRC/TylerRestockClean102/Models.swift"
+          grep -q 'cloudSubmitAndPoll' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'cloudProcessed' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'LocalAuthentication' "$SRC/TylerRestockClean102/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "10.1"' "$SRC/project.yml"
-          grep -q 'GunIconView' "$SRC/TylerRestockClean101/Theme.swift"
-          grep -q 'PropellerPlaneView' "$SRC/TylerRestockClean101/Theme.swift"
-          grep -q 'biometricAllowed' "$SRC/TylerRestockClean101/Models.swift"
-          grep -q 'RestockXlsx' "$SRC/TylerRestockClean101/RestockPDF.swift"
-          grep -q 'epochMismatch' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'BarcodeCheck.normalize' "$SRC/TylerRestockClean101/ScannerView.swift"
-          grep -q '已进入军火库' "$SRC/TylerRestockClean101/SheetsView.swift"
-          grep -q '谁进过军火库' "$SRC/TylerRestockClean101/SheetsView.swift"
-          grep -q '让他重验' "$SRC/TylerRestockClean101/SheetsView.swift"
-          grep -q 'arsenal-reverify' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'arsenal-rerealname' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'bizSummary' "$SRC/TylerRestockClean101/Models.swift"
-          grep -q 'derived-pub' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'referenceUpdatedText' "$SRC/TylerRestockClean101/TabsView.swift"
-          grep -q 'arsenal-bossperms' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'BossPermissions' "$SRC/TylerRestockClean101/Models.swift"
-          grep -q 'newBossDefault' "$SRC/TylerRestockClean101/Models.swift"
-          grep -q 'saveBossPerms' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'BossPermSheet' "$SRC/TylerRestockClean101/SheetsView.swift"
-          grep -q '没这个权限' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q '自我防锁死' "$SRC/TylerRestockClean101/PosPalAPI.swift"
-          grep -q 'CURRENT_PROJECT_VERSION: "101"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "10.2"' "$SRC/project.yml"
+          grep -q 'GunIconView' "$SRC/TylerRestockClean102/Theme.swift"
+          grep -q 'PropellerPlaneView' "$SRC/TylerRestockClean102/Theme.swift"
+          grep -q 'biometricAllowed' "$SRC/TylerRestockClean102/Models.swift"
+          grep -q 'RestockXlsx' "$SRC/TylerRestockClean102/RestockPDF.swift"
+          grep -q 'epochMismatch' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'BarcodeCheck.normalize' "$SRC/TylerRestockClean102/ScannerView.swift"
+          grep -q '已进入军火库' "$SRC/TylerRestockClean102/SheetsView.swift"
+          grep -q '谁进过军火库' "$SRC/TylerRestockClean102/SheetsView.swift"
+          grep -q 'ExportSupplierPickerSheet' "$SRC/TylerRestockClean102/TabsView.swift"
+          grep -q 'TylerConfirmSheet' "$SRC/TylerRestockClean102/Theme.swift"
+          grep -q 'finishExportPreview' "$SRC/TylerRestockClean102/TabsView.swift"
+          grep -q 'scrollToCardRequest' "$SRC/TylerRestockClean102/ContentView.swift"
+          grep -q '让他重验' "$SRC/TylerRestockClean102/SheetsView.swift"
+          grep -q 'arsenal-reverify' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'arsenal-rerealname' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'bizSummary' "$SRC/TylerRestockClean102/Models.swift"
+          grep -q 'derived-pub' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'referenceUpdatedText' "$SRC/TylerRestockClean102/TabsView.swift"
+          grep -q 'arsenal-bossperms' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'BossPermissions' "$SRC/TylerRestockClean102/Models.swift"
+          grep -q 'newBossDefault' "$SRC/TylerRestockClean102/Models.swift"
+          grep -q 'saveBossPerms' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'BossPermSheet' "$SRC/TylerRestockClean102/SheetsView.swift"
+          grep -q '没这个权限' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q '自我防锁死' "$SRC/TylerRestockClean102/PosPalAPI.swift"
+          grep -q 'CURRENT_PROJECT_VERSION: "102"' "$SRC/project.yml"
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
-          if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY|MIGHAgEAMBMG' --include='*.swift' "$SRC/TylerRestockClean101"; then
+          if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY|MIGHAgEAMBMG' --include='*.swift' "$SRC/TylerRestockClean102"; then
             echo "Signing private key material inside zip"; exit 1
           fi
           echo "Swift files to compile:"
-          ls -1 "$SRC/TylerRestockClean101"/*.swift
-          test "$(ls "$SRC/TylerRestockClean101"/*.swift | wc -l | tr -d ' ')" = "11"
+          ls -1 "$SRC/TylerRestockClean102"/*.swift
+          test "$(ls "$SRC/TylerRestockClean102"/*.swift | wc -l | tr -d ' ')" = "11"
       - name: Install XcodeGen
         run: |
           set -euo pipefail
@@ -118,7 +122,7 @@ jobs:
       - name: Generate project and build unsigned IPA
         run: |
           set -euo pipefail
-          DERIVED="$RUNNER_TEMP/tyler-clean101-derived-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          DERIVED="$RUNNER_TEMP/tyler-clean102-derived-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$DERIVED"
           cd "$SRC"
           xcodegen generate
@@ -136,9 +140,9 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "10.1" || { echo "CFBundleShortVersionString must be 10.1, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "101" || { echo "CFBundleVersion must be 101, got $BUILD_VERSION"; exit 1; }
-          STAGE="$RUNNER_TEMP/tyler-clean101-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$SHORT_VERSION" = "10.2" || { echo "CFBundleShortVersionString must be 10.2, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "102" || { echo "CFBundleVersion must be 102, got $BUILD_VERSION"; exit 1; }
+          STAGE="$RUNNER_TEMP/tyler-clean102-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
           cp -R "$APP" "$STAGE/Payload/"
